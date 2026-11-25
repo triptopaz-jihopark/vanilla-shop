@@ -117,6 +117,8 @@ function handleCartListClick(event) {
         if (isPlus) {
             cartItem.quantity += 1;
         } else {
+            // 수량 1에서 더 내리지 않는다. 삭제 버튼이 따로 있고,
+            // 실수로 눌러 상품이 사라지면 다시 찾아 담아야 하기 때문이다.
             if (cartItem.quantity > 1) {
                 cartItem.quantity -= 1;
             }
