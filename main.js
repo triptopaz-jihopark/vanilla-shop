@@ -5,6 +5,7 @@ const cartButton = document.querySelector(".cart-button");
 const cartPanel = document.querySelector(".cart-panel");
 const cartDim = document.querySelector(".cart-dim");
 const cartCloseButton = document.querySelector(".cart-panel__close");
+const cartPanelList = document.querySelector(".cart-panel__list");
 
 // ── 2. 상태 ──────────────────────
 let products = [];
@@ -39,6 +40,23 @@ function createProductCard(product) {
     `;
 }
 
+// 장바구니 상품 Html 반환
+function createCartItem(item) {
+    return `
+        <li class="cart-item" data-id="${item.id}">
+            <img class="cart-item__thumb" src="${item.thumbnail}" alt="">
+            <p class="cart-item__name">${item.title}</p>
+            <p class="cart-item__price">$${item.price}</p>
+            <div class="cart-item__control">
+                <button class="cart-item__minus" type="button">−</button>
+                <span class="cart-item__count">${item.quantity}</span>
+                <button class="cart-item__plus" type="button">+</button>
+            </div>
+            <button class="cart-item__remove" type="button">삭제</button>
+        </li>
+    `;
+}
+
 // 상품 API 호출
 async function loadProducts() {
     const response = await fetch("https://dummyjson.com/products");
@@ -64,6 +82,11 @@ async function render() {
     }
 }
 
+// 장바구니 상품 렌더링
+function renderCart() {
+    cartPanelList.innerHTML = cart.map((item) => createCartItem(item)).join("");
+}
+
 function handleProductListClick(event) {
     const clicked = event.target;
 
@@ -78,6 +101,7 @@ function handleProductListClick(event) {
         }
         saveCart();
         updateCartCount();
+        renderCart();
     }
 }
 
@@ -124,6 +148,7 @@ function closeCart() {
 function init() {
     cart = loadCart();
     updateCartCount(); //헤더 반영
+    renderCart(); // 장바구니 상품 목록 그리기
 
     productList.addEventListener("click", handleProductListClick);
     cartButton.addEventListener("click", openCart);
