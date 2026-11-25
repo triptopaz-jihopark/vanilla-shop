@@ -1,6 +1,10 @@
 // ── 1. 요소 ──────────────────────
 const productList = document.querySelector(".product-list");
 const cartCounter = document.querySelector(".cart-button__count");
+const cartButton = document.querySelector(".cart-button");
+const cartPanel = document.querySelector(".cart-panel");
+const cartDim = document.querySelector(".cart-dim");
+const cartCloseButton = document.querySelector(".cart-panel__close");
 
 // ── 2. 상태 ──────────────────────
 let products = [];
@@ -104,12 +108,28 @@ function loadCart() {
     // }
 }
 
+// 카트 열기
+function openCart() {
+    cartPanel.hidden = false;
+    cartDim.hidden = false;
+}
+
+// 카트 닫기
+function closeCart() {
+    cartPanel.hidden = true;
+    cartDim.hidden = true;
+}
+
 // ── 4. 시작 ──────────────────────
 function init() {
     cart = loadCart();
     updateCartCount(); //헤더 반영
 
     productList.addEventListener("click", handleProductListClick);
+    cartButton.addEventListener("click", openCart);
+    cartCloseButton.addEventListener("click", closeCart);
+    cartDim.addEventListener("click", closeCart);
+
     render(); // 상품 목록 그리기
 }
 
