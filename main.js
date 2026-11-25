@@ -105,6 +105,28 @@ function handleProductListClick(event) {
     }
 }
 
+function handleCartListClick(event) {
+    const clicked = event.target;
+    const isPlus = clicked.classList.contains("cart-item__plus");
+    const isMinus = clicked.classList.contains("cart-item__minus");
+
+    if (isPlus || isMinus) {
+        const itemEl = clicked.closest(".cart-item");
+        const productId = Number(itemEl.dataset.id);
+        const cartItem = cart.find((item) => item.id === productId);
+        if (isPlus) {
+            cartItem.quantity += 1;
+        } else {
+            if (cartItem.quantity > 1) {
+                cartItem.quantity -= 1;
+            }
+        }
+        saveCart();
+        updateCartCount();
+        renderCart();
+    }
+}
+
 // 뱃지는 상품 종류 수를 표시한다. 수량은 장바구니 상세에서 품목별로 보여준다.
 function updateCartCount() {
     cartCounter.textContent = cart.length;
@@ -151,6 +173,7 @@ function init() {
     renderCart(); // 장바구니 상품 목록 그리기
 
     productList.addEventListener("click", handleProductListClick);
+    cartPanelList.addEventListener("click", handleCartListClick);
     cartButton.addEventListener("click", openCart);
     cartCloseButton.addEventListener("click", closeCart);
     cartDim.addEventListener("click", closeCart);
