@@ -194,3 +194,202 @@ body {
 .product-card__review-count {
     color: var(--color-text-weak);
 }
+
+/* ── 헤더 장바구니 버튼 ────────────── */
+.cart-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 6px;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.cart-button__count {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 22px;
+    min-inline-size: 18px;
+    padding-inline: 5px;
+    border-radius: 9px;
+    background: var(--color-accent);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    color: #fff;
+    text-align: center;
+}
+
+/* ── 담기 버튼 ────────────────────── */
+.product-card__add {
+    inline-size: 100%;
+    margin-block-start: 12px;
+    padding-block: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.product-card__add:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+/* ── 장바구니 패널 ────────────────── */
+.cart-panel {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    inline-size: min(380px, 100%);
+    background: var(--color-surface);
+    box-shadow: -2px 0 16px rgb(0 0 0 / 12%);
+}
+
+.cart-panel[hidden] {
+    display: none;
+}
+
+.cart-panel__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px var(--layout-gutter);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.cart-panel__title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.cart-panel__close {
+    border: 0;
+    background: none;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--color-text-sub);
+    cursor: pointer;
+}
+
+.cart-panel__list {
+    flex: 1;
+    overflow-y: auto;
+    padding-inline: var(--layout-gutter);
+}
+
+.cart-panel__empty {
+    padding-block: 80px;
+    font-size: 14px;
+    color: var(--color-text-weak);
+    text-align: center;
+}
+
+.cart-panel__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px var(--layout-gutter);
+    border-top: 1px solid var(--color-border);
+}
+
+.cart-panel__total-label {
+    font-size: 14px;
+    color: var(--color-text-sub);
+}
+
+.cart-panel__total {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.cart-dim {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgb(0 0 0 / 40%);
+}
+
+.cart-dim[hidden] {
+    display: none;
+}
+
+/* ── 장바구니 항목 ────────────────── */
+.cart-item {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 4px 12px;
+    align-items: center;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--color-surface-alt);
+}
+
+.cart-item__thumb {
+    grid-row: 1 / 3;
+    inline-size: 64px;
+    block-size: 64px;
+    border-radius: 6px;
+    background: var(--color-surface-alt);
+    object-fit: cover;
+}
+
+.cart-item__name {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.cart-item__price {
+    font-size: 13px;
+    color: var(--color-text-sub);
+}
+
+.cart-item__control {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cart-item__minus,
+.cart-item__plus {
+    inline-size: 26px;
+    block-size: 26px;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: var(--color-surface);
+    font-size: 14px;
+    line-height: 1;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.cart-item__count {
+    min-inline-size: 20px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.cart-item__remove {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    border: 0;
+    padding: 0;
+    background: none;
+    font-size: 12px;
+    color: var(--color-text-weak);
+    text-decoration: underline;
+    cursor: pointer;
+}
