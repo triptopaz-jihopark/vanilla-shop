@@ -184,3 +184,20 @@ function init() {
 }
 
 init();
+
+class Cart {
+    items = [];
+    init(){
+
+    }
+
+    addItem(product){
+        this.items.push(product);
+    }
+
+}
+
+const c = new Cart();
+c.init();
+
+c.addItem({id:1, name:"상품1", price:1000});
