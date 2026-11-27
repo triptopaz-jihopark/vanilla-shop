@@ -2001,3 +2001,56 @@ M3에서 만난 문제는 모두 **에러 없이 틀리는** 종류였다.
 | 2건째부터 저장 안 됨 | 4KB 초과, 대입이 무시됨 |
 
 **조용히 틀리는 경우는 증상이 나타나는 지점과 원인이 떨어져 있다.** 중간값을 직접 확인하는 습관이 필요하다. 개발자도구 Application 탭과 Network 탭이 그 역할을 한다.
+
+---
+
+## M3 보존 — `document.cookie` 구현 코드
+
+M3에서 세 저장소를 모두 구현해 비교한 뒤 `localStorage`로 확정했다. 쿠키 버전은 한동안 `main.js`에 주석으로 남겨두었으나, M4 작업으로 파일이 길어지면서 **이 문서로 옮기고 `main.js`에서는 제거했다.**
+
+동작하는 코드이며, 비교 결과와 선택 근거는 `docs/STORAGE.md`에 있다. 작성 당시 커밋은 `faa8c14`다.
+
+### 저장
+
+```js
+function saveCart() {
+    document.cookie = `cart=${encodeURIComponent(JSON.stringify(cart))}; path=/; max-age=604800;`;
+}
+```
+
+`max-age`는 초 단위이며 604800은 7일이다. `encodeURIComponent`가 필요한 이유는 쿠키 값에 `;`와 `,`, 공백을 그대로 넣을 수 없기 때문이다. JSON 문자열에는 이 문자들이 들어간다.
+
+### 복원
+
+```js
+function loadCart() {
+    const cookies = document.cookie.split("; ");
+    const cartCookie = cookies.find((item) => item.startsWith("cart="));
+
+    if (cartCookie) {
+        const cartCookieValue = cartCookie.slice(5);
+        return JSON.parse(decodeURIComponent(cartCookieValue));
+    } else {
+        return [];
+    }
+}
+```
+
+`document.cookie`는 `"a=1; b=2; c=3"` 형태의 **문자열 하나**를 돌려준다. 키로 꺼내는 수단이 없으므로 직접 잘라서 찾아야 한다. `slice(5)`는 `"cart="` 다섯 글자를 건너뛴다.
+
+`localStorage` 버전이 두 줄인 것과 비교된다.
+
+```js
+localStorage.setItem("cart", JSON.stringify(cart));
+JSON.parse(localStorage.getItem("cart")) ?? [];
+```
+
+### 이 코드로 겪은 것
+
+| 증상 | 원인 |
+| --- | --- |
+| 쿠키에 코드 문자열이 그대로 저장됨 | 큰따옴표로 써서 템플릿 리터럴이 아니었다. `${}`가 치환되지 않았고 **에러도 나지 않았다** |
+| 항목 2건부터 저장되지 않음 | 상품 객체 전체를 담아 1건에 약 3,000자. 2건이면 4KB를 넘겨 `document.cookie` 대입이 조용히 무시되었다 |
+| `loadCart`가 `undefined` 반환 | `find`로 찾기만 하고 `return`을 빠뜨림 |
+
+**쿠키가 4KB로 제한된 것은 매 요청마다 네트워크로 전송되기 때문이다.** Network 탭에서 `index.html` · `style.css` · `main.js` 요청 모두에 같은 쿠키가 실려 가는 것을 확인했다.
