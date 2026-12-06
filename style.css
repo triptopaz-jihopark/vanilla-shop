@@ -101,6 +101,23 @@ body {
     }
 }
 
+/* 목록 전체를 대신하는 상태 메시지 — 그리드 한 칸이 아니라 전체 너비를 쓴다 */
+.product-list__loading,
+.product-list__error {
+    grid-column: 1 / -1;
+    padding-block: 80px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.product-list__loading {
+    color: var(--color-text-weak);
+}
+
+.product-list__error {
+    color: var(--color-accent);
+}
+
 /* =========================================================
    product-card
    ========================================================= */
