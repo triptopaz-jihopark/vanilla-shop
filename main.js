@@ -6,6 +6,7 @@ const cartPanel = document.querySelector(".cart-panel");
 const cartDim = document.querySelector(".cart-dim");
 const cartCloseButton = document.querySelector(".cart-panel__close");
 const cartPanelList = document.querySelector(".cart-panel__list");
+const cartPanelTotal = document.querySelector(".cart-panel__total");
 
 // ── 2. 상태 ──────────────────────
 let products = [];
@@ -137,6 +138,12 @@ function updateCartCount() {
     cartCounter.textContent = cart.length;
 }
 
+// 장바구니 합계 업데이트
+function updateCartTotal() {
+    const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    cartPanelTotal.textContent = `$${totalPrice.toFixed(2)}`;
+}
+
 // 장바구니 저장
 function saveCart() {
     localStorage.setItem("cart", JSON.stringify(cart));
@@ -165,6 +172,7 @@ function syncCart() {
     saveCart();
     updateCartCount();
     renderCart();
+    updateCartTotal();
 }
 
 // ── 4. 시작 ──────────────────────
@@ -172,6 +180,7 @@ function init() {
     cart = loadCart();
     updateCartCount(); //헤더 반영
     renderCart(); // 장바구니 상품 목록 그리기
+    updateCartTotal();
 
     productList.addEventListener("click", handleProductListClick);
     cartPanelList.addEventListener("click", handleCartListClick);
