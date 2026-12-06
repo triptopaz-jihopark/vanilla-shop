@@ -84,7 +84,11 @@ async function render() {
 
 // 장바구니 상품 렌더링
 function renderCart() {
-    cartPanelList.innerHTML = cart.map((item) => createCartItem(item)).join("");
+    if (cart.length === 0) {
+        cartPanelList.innerHTML = `<li class="cart-panel__empty">장바구니가 비어 있습니다.</li>`;
+    } else {
+        cartPanelList.innerHTML = cart.map((item) => createCartItem(item)).join("");
+    }
 }
 
 function handleProductListClick(event) {
