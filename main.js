@@ -107,19 +107,22 @@ function handleCartListClick(event) {
     const clicked = event.target;
     const isPlus = clicked.classList.contains("cart-item__plus");
     const isMinus = clicked.classList.contains("cart-item__minus");
+    const isRemove = clicked.classList.contains("cart-item__remove");
 
-    if (isPlus || isMinus) {
+    if (isPlus || isMinus || isRemove) {
         const itemEl = clicked.closest(".cart-item");
         const productId = Number(itemEl.dataset.id);
         const cartItem = cart.find((item) => item.id === productId);
         if (isPlus) {
             cartItem.quantity += 1;
-        } else {
+        } else if (isMinus) {
             // 수량 1에서 더 내리지 않는다. 삭제 버튼이 따로 있고,
             // 실수로 눌러 상품이 사라지면 다시 찾아 담아야 하기 때문이다.
             if (cartItem.quantity > 1) {
                 cartItem.quantity -= 1;
             }
+        } else {
+            cart = cart.filter((item) => item.id !== productId);
         }
         syncCart();
     }
@@ -179,17 +182,14 @@ init();
 
 class Cart {
     items = [];
-    init(){
+    init() {}
 
-    }
-
-    addItem(product){
+    addItem(product) {
         this.items.push(product);
     }
-
 }
 
 const c = new Cart();
 c.init();
 
-c.addItem({id:1, name:"상품1", price:1000});
+c.addItem({id: 1, name: "상품1", price: 1000});
