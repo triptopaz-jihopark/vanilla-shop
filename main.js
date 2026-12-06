@@ -99,9 +99,7 @@ function handleProductListClick(event) {
         } else {
             cart.push({...product, quantity: 1});
         }
-        saveCart();
-        updateCartCount();
-        renderCart();
+        syncCart();
     }
 }
 
@@ -123,9 +121,7 @@ function handleCartListClick(event) {
                 cartItem.quantity -= 1;
             }
         }
-        saveCart();
-        updateCartCount();
-        renderCart();
+        syncCart();
     }
 }
 
@@ -155,6 +151,13 @@ function openCart() {
 function closeCart() {
     cartPanel.hidden = true;
     cartDim.hidden = true;
+}
+
+// 카트 업데이트
+function syncCart() {
+    saveCart();
+    updateCartCount();
+    renderCart();
 }
 
 // ── 4. 시작 ──────────────────────
