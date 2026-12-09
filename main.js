@@ -98,13 +98,7 @@ function handleProductListClick(event) {
     if (clicked.classList.contains('product-card__add')) {
         const productId = Number(clicked.dataset.id);
         const product = products.find((p) => p.id === productId);
-        const cartItem = cart.find((item) => item.id === productId);
-        if (cartItem) {
-            cartItem.quantity += 1;
-        } else {
-            cart.push({ ...product, quantity: 1 });
-        }
-        syncCart();
+        addToCart(product);
     }
 }
 
@@ -165,6 +159,18 @@ function openCart() {
 function closeCart() {
     cartPanel.hidden = true;
     cartDim.hidden = true;
+}
+
+// 카트 추가
+function addToCart(product) {
+    const productId = product.id;
+    const cartItem = cart.find((item) => item.id === productId);
+    if (cartItem) {
+        cartItem.quantity += 1;
+    } else {
+        cart.push({ ...product, quantity: 1 });
+    }
+    syncCart();
 }
 
 // 카트 업데이트
