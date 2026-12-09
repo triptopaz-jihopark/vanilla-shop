@@ -1,12 +1,12 @@
 // ── 1. 요소 ──────────────────────
-const productList = document.querySelector(".product-list");
-const cartCounter = document.querySelector(".cart-button__count");
-const cartButton = document.querySelector(".cart-button");
-const cartPanel = document.querySelector(".cart-panel");
-const cartDim = document.querySelector(".cart-dim");
-const cartCloseButton = document.querySelector(".cart-panel__close");
-const cartPanelList = document.querySelector(".cart-panel__list");
-const cartPanelTotal = document.querySelector(".cart-panel__total");
+const productList = document.querySelector('.product-list');
+const cartCounter = document.querySelector('.cart-button__count');
+const cartButton = document.querySelector('.cart-button');
+const cartPanel = document.querySelector('.cart-panel');
+const cartDim = document.querySelector('.cart-dim');
+const cartCloseButton = document.querySelector('.cart-panel__close');
+const cartPanelList = document.querySelector('.cart-panel__list');
+const cartPanelTotal = document.querySelector('.cart-panel__total');
 
 // ── 2. 상태 ──────────────────────
 let products = [];
@@ -60,7 +60,7 @@ function createCartItem(item) {
 
 // 상품 API 호출
 async function loadProducts() {
-    const response = await fetch("https://dummyjson.com/products");
+    const response = await fetch('https://dummyjson.com/products');
 
     if (!response.ok) {
         throw new Error(`상품 목록 요청 실패 (${response.status})`);
@@ -76,7 +76,7 @@ async function render() {
     try {
         products = await loadProducts();
 
-        productList.innerHTML = products.map((product) => createProductCard(product)).join("");
+        productList.innerHTML = products.map((product) => createProductCard(product)).join('');
     } catch (error) {
         console.error(error);
         productList.innerHTML = `<li class="product-list__error">상품 리스트를 불러올 수 없습니다.</li>`;
@@ -88,21 +88,21 @@ function renderCart() {
     if (cart.length === 0) {
         cartPanelList.innerHTML = `<li class="cart-panel__empty">장바구니가 비어 있습니다.</li>`;
     } else {
-        cartPanelList.innerHTML = cart.map((item) => createCartItem(item)).join("");
+        cartPanelList.innerHTML = cart.map((item) => createCartItem(item)).join('');
     }
 }
 
 function handleProductListClick(event) {
     const clicked = event.target;
 
-    if (clicked.classList.contains("product-card__add")) {
+    if (clicked.classList.contains('product-card__add')) {
         const productId = Number(clicked.dataset.id);
         const product = products.find((p) => p.id === productId);
         const cartItem = cart.find((item) => item.id === productId);
         if (cartItem) {
             cartItem.quantity += 1;
         } else {
-            cart.push({...product, quantity: 1});
+            cart.push({ ...product, quantity: 1 });
         }
         syncCart();
     }
@@ -110,12 +110,12 @@ function handleProductListClick(event) {
 
 function handleCartListClick(event) {
     const clicked = event.target;
-    const isPlus = clicked.classList.contains("cart-item__plus");
-    const isMinus = clicked.classList.contains("cart-item__minus");
-    const isRemove = clicked.classList.contains("cart-item__remove");
+    const isPlus = clicked.classList.contains('cart-item__plus');
+    const isMinus = clicked.classList.contains('cart-item__minus');
+    const isRemove = clicked.classList.contains('cart-item__remove');
 
     if (isPlus || isMinus || isRemove) {
-        const itemEl = clicked.closest(".cart-item");
+        const itemEl = clicked.closest('.cart-item');
         const productId = Number(itemEl.dataset.id);
         const cartItem = cart.find((item) => item.id === productId);
         if (isPlus) {
@@ -146,13 +146,13 @@ function updateCartTotal() {
 
 // 장바구니 저장
 function saveCart() {
-    localStorage.setItem("cart", JSON.stringify(cart));
+    localStorage.setItem('cart', JSON.stringify(cart));
 }
 
 // 저장된 장바구니 복원
 // 쿠키 · sessionStorage 버전은 docs/NOTES.md 와 커밋 faa8c14 에 있다.
 function loadCart() {
-    return JSON.parse(localStorage.getItem("cart")) ?? [];
+    return JSON.parse(localStorage.getItem('cart')) ?? [];
 }
 
 // 카트 열기
@@ -182,11 +182,11 @@ function init() {
     renderCart(); // 장바구니 상품 목록 그리기
     updateCartTotal();
 
-    productList.addEventListener("click", handleProductListClick);
-    cartPanelList.addEventListener("click", handleCartListClick);
-    cartButton.addEventListener("click", openCart);
-    cartCloseButton.addEventListener("click", closeCart);
-    cartDim.addEventListener("click", closeCart);
+    productList.addEventListener('click', handleProductListClick);
+    cartPanelList.addEventListener('click', handleCartListClick);
+    cartButton.addEventListener('click', openCart);
+    cartCloseButton.addEventListener('click', closeCart);
+    cartDim.addEventListener('click', closeCart);
 
     render(); // 상품 목록 그리기
 }
@@ -205,4 +205,4 @@ class Cart {
 const c = new Cart();
 c.init();
 
-c.addItem({id: 1, name: "상품1", price: 1000});
+c.addItem({ id: 1, name: '상품1', price: 1000 });
