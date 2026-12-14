@@ -111,15 +111,10 @@ function handleCartListClick(event) {
     if (isPlus || isMinus || isRemove) {
         const itemEl = clicked.closest('.cart-item');
         const productId = Number(itemEl.dataset.id);
-        const cartItem = cart.find((item) => item.id === productId);
         if (isPlus) {
-            cartItem.quantity += 1;
+            changeQuantity(productId, 1);
         } else if (isMinus) {
-            // 수량 1에서 더 내리지 않는다. 삭제 버튼이 따로 있고,
-            // 실수로 눌러 상품이 사라지면 다시 찾아 담아야 하기 때문이다.
-            if (cartItem.quantity > 1) {
-                cartItem.quantity -= 1;
-            }
+            changeQuantity(productId, -1);
         } else {
             cart = cart.filter((item) => item.id !== productId);
         }
@@ -173,6 +168,18 @@ function addToCart(product) {
     syncCart();
 }
 
+// 장바구니 아이템 수량 증감
+function changeQuantity(productId, delta) {
+    const cartItem = cart.find((item) => item.id === productId);
+    const nextQuantity = cartItem.quantity + delta;
+
+    // 수량은 1미만이 될 수 없다.
+    if (nextQuantity < 1) {
+        return;
+    }
+    cartItem.quantity = nextQuantity;
+    syncCart();
+}
 // 카트 업데이트
 function syncCart() {
     saveCart();
