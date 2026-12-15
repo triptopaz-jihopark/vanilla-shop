@@ -172,7 +172,8 @@ function changeQuantity(productId, delta) {
     const cartItem = cart.find((item) => item.id === productId);
     const nextQuantity = cartItem.quantity + delta;
 
-    // 수량은 1미만이 될 수 없다.
+    // 수량은 1 미만이 될 수 없다. 삭제 버튼이 따로 있고,
+    // 실수로 눌러 상품이 사라지면 다시 찾아 담아야 하기 때문이다.
     if (nextQuantity < 1) {
         return;
     }
