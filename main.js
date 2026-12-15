@@ -116,9 +116,8 @@ function handleCartListClick(event) {
         } else if (isMinus) {
             changeQuantity(productId, -1);
         } else {
-            cart = cart.filter((item) => item.id !== productId);
+            removeFromCart(productId);
         }
-        syncCart();
     }
 }
 
@@ -180,6 +179,13 @@ function changeQuantity(productId, delta) {
     cartItem.quantity = nextQuantity;
     syncCart();
 }
+
+// 장바구니 아이템 삭제
+function removeFromCart(productId) {
+    cart = cart.filter((item) => item.id !== productId);
+    syncCart();
+}
+
 // 카트 업데이트
 function syncCart() {
     saveCart();
