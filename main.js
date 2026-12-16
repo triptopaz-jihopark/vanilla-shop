@@ -1,12 +1,6 @@
 // ── 1. 요소 ──────────────────────
 const productList = document.querySelector('.product-list');
-const cartCounter = document.querySelector('.cart-button__count');
 const cartButton = document.querySelector('.cart-button');
-const cartPanel = document.querySelector('.cart-panel');
-const cartDim = document.querySelector('.cart-dim');
-const cartCloseButton = document.querySelector('.cart-panel__close');
-const cartPanelList = document.querySelector('.cart-panel__list');
-const cartPanelTotal = document.querySelector('.cart-panel__total');
 
 // ── 2. 상태 ──────────────────────
 let products = [];
@@ -193,6 +187,17 @@ function syncCart() {
     updateCartCount();
     renderCart();
     updateCartTotal();
+}
+class Cart {
+    items = [];
+    constructor() {
+        this.countEl = document.querySelector('.cart-button__count');
+        this.panelEl = document.querySelector('.cart-panel');
+        this.dimEl = document.querySelector('.cart-dim');
+        this.closeButtonEl = document.querySelector('.cart-panel__close');
+        this.panelListEl = document.querySelector('.cart-panel__list');
+        this.panelTotalEl = document.querySelector('.cart-panel__total');
+    }
 }
 
 // ── 4. 시작 ──────────────────────
