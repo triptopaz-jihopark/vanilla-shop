@@ -4,7 +4,6 @@ const cartButton = document.querySelector('.cart-button');
 
 // ── 2. 상태 ──────────────────────
 let products = [];
-let cart = [];
 
 // ── 3. 함수 ──────────────────────
 function createProductCard(product) {
@@ -35,23 +34,6 @@ function createProductCard(product) {
     `;
 }
 
-// 장바구니 상품 Html 반환
-function createCartItem(item) {
-    return `
-        <li class="cart-item" data-id="${item.id}">
-            <img class="cart-item__thumb" src="${item.thumbnail}" alt="">
-            <p class="cart-item__name">${item.title}</p>
-            <p class="cart-item__price">$${item.price}</p>
-            <div class="cart-item__control">
-                <button class="cart-item__minus" type="button">−</button>
-                <span class="cart-item__count">${item.quantity}</span>
-                <button class="cart-item__plus" type="button">+</button>
-            </div>
-            <button class="cart-item__remove" type="button">삭제</button>
-        </li>
-    `;
-}
-
 // 상품 API 호출
 async function loadProducts() {
     const response = await fetch('https://dummyjson.com/products');
@@ -77,22 +59,13 @@ async function render() {
     }
 }
 
-// 장바구니 상품 렌더링
-function renderCart() {
-    if (cart.length === 0) {
-        cartPanelList.innerHTML = `<li class="cart-panel__empty">장바구니가 비어 있습니다.</li>`;
-    } else {
-        cartPanelList.innerHTML = cart.map((item) => createCartItem(item)).join('');
-    }
-}
-
 function handleProductListClick(event) {
     const clicked = event.target;
 
     if (clicked.classList.contains('product-card__add')) {
         const productId = Number(clicked.dataset.id);
         const product = products.find((p) => p.id === productId);
-        addToCart(product);
+        cart.addItem(product);
     }
 }
 
@@ -106,88 +79,15 @@ function handleCartListClick(event) {
         const itemEl = clicked.closest('.cart-item');
         const productId = Number(itemEl.dataset.id);
         if (isPlus) {
-            changeQuantity(productId, 1);
+            cart.changeQuantity(productId, 1);
         } else if (isMinus) {
-            changeQuantity(productId, -1);
+            cart.changeQuantity(productId, -1);
         } else {
-            removeFromCart(productId);
+            cart.removeItem(productId);
         }
     }
 }
 
-// 뱃지는 상품 종류 수를 표시한다. 수량은 장바구니 상세에서 품목별로 보여준다.
-function updateCartCount() {
-    cartCounter.textContent = cart.length;
-}
-
-// 장바구니 합계 업데이트
-function updateCartTotal() {
-    const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    cartPanelTotal.textContent = `$${totalPrice.toFixed(2)}`;
-}
-
-// 장바구니 저장
-function saveCart() {
-    localStorage.setItem('cart', JSON.stringify(cart));
-}
-
-// 저장된 장바구니 복원
-// 쿠키 · sessionStorage 버전은 docs/NOTES.md 와 커밋 faa8c14 에 있다.
-function loadCart() {
-    return JSON.parse(localStorage.getItem('cart')) ?? [];
-}
-
-// 카트 열기
-function openCart() {
-    cartPanel.hidden = false;
-    cartDim.hidden = false;
-}
-
-// 카트 닫기
-function closeCart() {
-    cartPanel.hidden = true;
-    cartDim.hidden = true;
-}
-
-// 카트 추가
-function addToCart(product) {
-    const productId = product.id;
-    const cartItem = cart.find((item) => item.id === productId);
-    if (cartItem) {
-        cartItem.quantity += 1;
-    } else {
-        cart.push({ ...product, quantity: 1 });
-    }
-    syncCart();
-}
-
-// 장바구니 아이템 수량 증감
-function changeQuantity(productId, delta) {
-    const cartItem = cart.find((item) => item.id === productId);
-    const nextQuantity = cartItem.quantity + delta;
-
-    // 수량은 1 미만이 될 수 없다. 삭제 버튼이 따로 있고,
-    // 실수로 눌러 상품이 사라지면 다시 찾아 담아야 하기 때문이다.
-    if (nextQuantity < 1) {
-        return;
-    }
-    cartItem.quantity = nextQuantity;
-    syncCart();
-}
-
-// 장바구니 아이템 삭제
-function removeFromCart(productId) {
-    cart = cart.filter((item) => item.id !== productId);
-    syncCart();
-}
-
-// 카트 업데이트
-function syncCart() {
-    saveCart();
-    updateCartCount();
-    renderCart();
-    updateCartTotal();
-}
 class Cart {
     items = [];
     constructor() {
@@ -198,20 +98,122 @@ class Cart {
         this.panelListEl = document.querySelector('.cart-panel__list');
         this.panelTotalEl = document.querySelector('.cart-panel__total');
     }
+
+    // 장바구니 저장
+    save() {
+        localStorage.setItem('cart', JSON.stringify(this.items));
+    }
+
+    // 저장된 장바구니 복원
+    // 쿠키 · sessionStorage 버전은 docs/NOTES.md 와 커밋 faa8c14 에 있다.
+    load() {
+        this.items = JSON.parse(localStorage.getItem('cart')) ?? [];
+    }
+
+    // 장바구니 상품 Html 반환
+    createItem(item) {
+        return `
+        <li class="cart-item" data-id="${item.id}">
+            <img class="cart-item__thumb" src="${item.thumbnail}" alt="">
+            <p class="cart-item__name">${item.title}</p>
+            <p class="cart-item__price">$${item.price}</p>
+            <div class="cart-item__control">
+                <button class="cart-item__minus" type="button">−</button>
+                <span class="cart-item__count">${item.quantity}</span>
+                <button class="cart-item__plus" type="button">+</button>
+            </div>
+            <button class="cart-item__remove" type="button">삭제</button>
+        </li>
+    `;
+    }
+
+    // 장바구니 상품 렌더링
+    render() {
+        if (this.items.length === 0) {
+            this.panelListEl.innerHTML = `<li class="cart-panel__empty">장바구니가 비어 있습니다.</li>`;
+        } else {
+            this.panelListEl.innerHTML = this.items.map((item) => this.createItem(item)).join('');
+        }
+    }
+
+    // 뱃지는 상품 종류 수를 표시한다. 수량은 장바구니 상세에서 품목별로 보여준다.
+    updateCount() {
+        this.countEl.textContent = this.items.length;
+    }
+
+    // 장바구니 합계 업데이트
+    updateTotal() {
+        const totalPrice = this.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        this.panelTotalEl.textContent = `$${totalPrice.toFixed(2)}`;
+    }
+
+    // 카트 업데이트
+    sync() {
+        this.save();
+        this.updateCount();
+        this.render();
+        this.updateTotal();
+    }
+
+    // 카트 추가
+    addItem(product) {
+        const productId = product.id;
+        const cartItem = this.items.find((item) => item.id === productId);
+        if (cartItem) {
+            cartItem.quantity += 1;
+        } else {
+            this.items.push({ ...product, quantity: 1 });
+        }
+        this.sync();
+    }
+
+    // 장바구니 아이템 수량 증감
+    changeQuantity(productId, delta) {
+        const cartItem = this.items.find((item) => item.id === productId);
+        const nextQuantity = cartItem.quantity + delta;
+
+        // 수량은 1 미만이 될 수 없다. 삭제 버튼이 따로 있고,
+        // 실수로 눌러 상품이 사라지면 다시 찾아 담아야 하기 때문이다.
+        if (nextQuantity < 1) {
+            return;
+        }
+        cartItem.quantity = nextQuantity;
+        this.sync();
+    }
+
+    // 장바구니 아이템 삭제
+    removeItem(productId) {
+        this.items = this.items.filter((item) => item.id !== productId);
+        this.sync();
+    }
+
+    // 카트 열기
+    open() {
+        this.panelEl.hidden = false;
+        this.dimEl.hidden = false;
+    }
+
+    // 카트 닫기
+    close() {
+        this.panelEl.hidden = true;
+        this.dimEl.hidden = true;
+    }
 }
 
 // ── 4. 시작 ──────────────────────
+const cart = new Cart();
+
 function init() {
-    cart = loadCart();
-    updateCartCount(); //헤더 반영
-    renderCart(); // 장바구니 상품 목록 그리기
-    updateCartTotal();
+    cart.load();
+    cart.updateCount(); //헤더 반영
+    cart.render(); // 장바구니 상품 목록 그리기
+    cart.updateTotal();
 
     productList.addEventListener('click', handleProductListClick);
-    cartPanelList.addEventListener('click', handleCartListClick);
-    cartButton.addEventListener('click', openCart);
-    cartCloseButton.addEventListener('click', closeCart);
-    cartDim.addEventListener('click', closeCart);
+    cart.panelListEl.addEventListener('click', handleCartListClick);
+    cartButton.addEventListener('click', () => cart.open());
+    cart.closeButtonEl.addEventListener('click', () => cart.close());
+    cart.dimEl.addEventListener('click', () => cart.close());
 
     render(); // 상품 목록 그리기
 }
